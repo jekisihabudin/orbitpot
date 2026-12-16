@@ -1,0 +1,8 @@
+target/
+node_modules/
+.env
+.env.*
+*.wasm
+# Local testnet deployer secret must never enter the repo.
+*.secret
+deployer*.txt

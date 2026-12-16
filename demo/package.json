@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "description": "One-command OrbitPot testnet demo: full claim cycle + full refund cycle, prints every tx hash.",
+  "name": "orbitpot-demo",
+  "private": true,
+  "scripts": {
+    "demo": "node demo.mjs",
+    "test": "node --test lib.test.mjs",
+    "deploy": "node deploy.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

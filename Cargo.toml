@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["contracts/orbitpot"]
+
+# Release profile must live at the workspace root; cargo ignores
+# [profile.*] in non-root member manifests (verified 14 Dec 2026).
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

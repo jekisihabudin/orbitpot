@@ -1,0 +1,19 @@
+[package]
+name = "orbitpot"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Pinned exactly after first successful compile + test run on
+# 14 Dec 2026 (rustc 1.100.1, soroban-sdk 23.5.3, 23/23 unit tests).
+# Cargo.lock additionally pins ed25519-dalek to 2.2.0: soroban-env-host
+# 23.0.1 declares it as ">=2.0.0", and a fresh resolve otherwise picks
+# ed25519-dalek 3.0.0, which does not compile against that host crate.
+# Keep Cargo.lock committed; do not regenerate it casually.
+[dependencies]
+soroban-sdk = "=23.5.3"
+
+[dev-dependencies]
+soroban-sdk = { version = "=23.5.3", features = ["testutils"] }
