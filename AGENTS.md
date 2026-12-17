@@ -46,6 +46,6 @@ Optional demo env: `STELLAR_RPC_URL` (default public testnet Soroban RPC).
 - Testnet only. Never deploy this to mainnet or use real funds; the
   contract is unaudited.
 - No secrets in the repo: demo keypairs are generated at runtime; the
-  deployer secret stays in a local file outside the repo.
+  throwaway deployer secret is never printed or stored.
 - If a step fails, report the exact command and error — do not paper over
   it, and do not invent contract IDs or transaction hashes.
