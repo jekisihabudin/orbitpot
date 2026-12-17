@@ -1,15 +1,25 @@
-# OrbitPot — arisan & community pots on Stellar
+# OrbitPot — goal-based patungan pots on Stellar (not rotating arisan)
 
-OrbitPot brings Indonesia's **arisan / patungan** tradition on-chain:
-anyone opens a pot with a goal and a deadline, friends contribute XLM into
-escrow held by a Soroban contract, the creator claims the full amount when
-the goal is met, and every donor can refund their own contribution in full
-if the deadline passes with the goal unmet.
+OrbitPot puts Indonesia's **patungan** (shared-cost pooling) on-chain.
+It is **not a rotating arisan**: there are no turns and no rotating
+payout order — one pot has one goal and one creator. Anyone opens a pot
+with a goal and a deadline, friends contribute XLM into escrow held by a
+Soroban contract, the creator **manually** claims the full amount once
+the goal is met, and each donor can **manually** refund their own
+contribution in full if the deadline passes with the goal unmet.
+Nothing moves on its own: claim and refund are manual, conditional
+calls (see trade-offs below).
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks). Stellar fits this use
 case: it is a payments/remittance network where small community
 contributions are cheap and fast, and escrow rules that today rely on one
-trusted treasurer ("bendahara") become transparent and automatic.
+trusted treasurer ("bendahara") become transparent and enforced by the
+contract — but payouts still require the creator/donor to call
+claim/refund; they are not automatic.
+
+Demo video (141s slide summary with narration, not a screen recording
+or live rerun; tx hashes summarize the verified 17 Dec 2026 testnet run
+below): https://youtu.be/8KGC15MLdyg
 
 ## Honest status (read this first)
 
@@ -36,7 +46,11 @@ trusted treasurer ("bendahara") become transparent and automatic.
     raised. There are no partial refunds.
   - Once the goal is met, donors can no longer withdraw — funds are
     locked for the creator, who may claim even after the deadline.
-  - Refunds open only after the deadline and only if the goal was missed.
+    If the creator never claims, funds stay locked: there is no admin
+    rescue, timeout sweep, or upgrade path.
+  - Refunds open only after the deadline and only if the goal was missed,
+    and each donor must call `refund` themselves; a donor who never
+    refunds leaves their funds locked too.
   - Only `contribute` counts. XLM sent directly to the contract address
     (outside `contribute`) is not recorded for any pot and cannot be
     recovered — there is deliberately no admin sweep function.
@@ -49,15 +63,15 @@ trusted treasurer ("bendahara") become transparent and automatic.
     restore before refund — practical pots should keep deadlines within
     the TTL window or see regular contributions.
 - **Tests:** 24 unit tests in `contracts/orbitpot/src/lib.rs`, **run and
-  passing 24/24 on 14 Dec 2026, re-verified fresh 16 Dec 2026**
-  (`cargo test -p orbitpot`, release wasm rebuilt same sha256 as above).
+  passing 24/24 on 14 Dec 2026, re-verified fresh 16 and 18 Dec 2026**
+  (`cargo test -p orbitpot`; release wasm rebuilt 16 Dec with same sha256 as above).
   They cover create/contribute/claim/
   refund happy paths, every typed error except reserved `NotCreator`
   (auth-enforced) and defensive `Overflow`,
   deadline boundary, double-claim/double-refund, over-goal, multi-donor
   and multi-pot independence. Separately, 22 offline unit tests for the
   demo's guard rails (`demo/lib.test.mjs`, `cd demo && npm test`, no SDK
-  or network needed) pass 22/22 (re-verified 16 Dec 2026): contract-id format, fail-closed testnet-only
+  or network needed) pass 22/22 (re-verified 16 and 18 Dec 2026): contract-id format, fail-closed testnet-only
   RPC guard (incl. a startup banner that never echoes credentials
   embedded in the RPC URL), ledger close-time parsing, retry behaviour
   (incl. RPC `TRY_AGAIN_LATER`), and final-state verification (the demo
